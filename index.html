@@ -544,13 +544,14 @@ input::placeholder{color:#4d5a6c}
 (() => {
   'use strict';
 
-  const STOCK_URL = 'https://pf-store-orders.vegnette.workers.dev/api/stock';
+  const BASE_URL = 'https://vegnette.github.io/pf-store/products.json';
+  const CATALOG_URL = 'https://pf-store-orders.vegnette.workers.dev/catalog';
   const OVERRIDES_URL = 'https://pf-store-orders.vegnette.workers.dev/overrides';
   const STORE_URL = 'https://vegnette.github.io/pf-store/';
   const WIKKEO_API = 'https://api-preview.wikkeo.com/6bb6973073cd3dd7b8feeb837f3d5052';
   const SUPPLIER_KEY = 'zakup_suppliers_v2';
   const SUPPLIER_TTL = 7 * 24 * 60 * 60 * 1000;
-  const CACHE_KEY = 'zakup_stock_v2';
+  const CACHE_KEY = 'zakup_stock_v3';
   const PLAN_KEY = 'zakup_plan_v1';
   const FRESH_MS = 60 * 1000;
 
@@ -655,6 +656,7 @@ input::placeholder{color:#4d5a6c}
     watches: { label: 'Часы', color: '#60a5fa' },
     glasses: { label: 'Очки', color: '#fbbf24' },
     phone: { label: 'Аксессуары', color: '#a78bfa' },
+    accessories: { label: 'Аксессуары', color: '#a78bfa' },
     other: { label: 'Другое', color: '#94a3b8' }
   };
   const catOf = (key) => CATS[String(key || '').toLowerCase()] || CATS.other;
@@ -666,7 +668,7 @@ input::placeholder{color:#4d5a6c}
       const v = p.price * p.qty;
       if (!(v > 0)) return;
       const key = String(p.category || '').toLowerCase();
-      const safe = CATS[key] ? key : 'other';
+      const safe = key === 'accessories' ? 'phone' : (CATS[key] ? key : 'other');
       groups[safe] = (groups[safe] || 0) + v;
     });
     const cats = Object.keys(groups)
@@ -788,9 +790,12 @@ input::placeholder{color:#4d5a6c}
     return res.json();
   }
 
-  // Свежие остатки и цены: базовый каталог + правки менеджера из мини-аппа.
-  function mergeStock(base, ov) {
-    const list = Array.isArray(base) ? base : (base && (base.items || base.products)) || [];
+  // Свежий каталог: products.json + товары менеджера из /catalog + правки /overrides.
+  function mergeStock(base, custom, ov) {
+    const baseList = Array.isArray(base) ? base : (base && (base.items || base.products)) || [];
+    const customList = Array.isArray(custom) ? custom : (custom && (custom.items || custom.products)) || [];
+    const known = new Set(baseList.map((p) => String(p.id != null ? p.id : p.sku)));
+    const list = baseList.concat(customList.filter((p) => p && p.id != null && !known.has(String(p.id))));
     const ovProducts = (ov && ov.products) || {};
     const ovStock = (ov && ov.stock) || {};
     let latest = 0;
@@ -822,23 +827,27 @@ input::placeholder{color:#4d5a6c}
     if (loading) return;
     setLoading(true);
     try {
-      const results = await Promise.allSettled([fetchJson(STOCK_URL), fetchJson(OVERRIDES_URL)]);
+      const results = await Promise.allSettled([fetchJson(BASE_URL), fetchJson(CATALOG_URL), fetchJson(OVERRIDES_URL)]);
       if (results[0].status === 'rejected') {
         const reason = results[0].reason;
         throw new Error(reason && reason.message ? reason.message : 'Каталог недоступен');
       }
-      const ov = results[1].status === 'fulfilled' && results[1].value ? results[1].value : {};
-      const merged = mergeStock(results[0].value, ov);
+      const custom = results[1].status === 'fulfilled' && results[1].value ? results[1].value : {};
+      const ov = results[2].status === 'fulfilled' && results[2].value ? results[2].value : {};
+      const merged = mergeStock(results[0].value, custom, ov);
 
       stock = merged.items;
       managerAt = merged.latest;
-      managerOk = results[1].status === 'fulfilled';
+      managerOk = results[2].status === 'fulfilled';
       stockAt = Date.now();
       writeCache();
       renderStock();
       fillDatalist();
       renderAI();
-      if (!opts.silent) toast(managerOk ? 'Данные магазина обновлены' : 'Данные сайта обновлены, правки менеджера недоступны');
+      if (!opts.silent) {
+        const catalogOk = results[1].status === 'fulfilled';
+        toast(catalogOk && managerOk ? 'Каталог и остатки обновлены' : 'Данные обновлены частично');
+      }
     } catch (e) {
       if (stock.length) {
         if (!opts.silent) toast('Не удалось обновить — показываю последние данные');
@@ -862,9 +871,9 @@ input::placeholder{color:#4d5a6c}
     $('#stockTotal').textContent = fmt(total);
     $('#stockMeta').textContent = stockAt
       ? (managerOk
-          ? 'Цены и остатки из мини-аппа менеджера · проверено ' + ago(stockAt)
-          : 'По ценам продажи · обновлено ' + ago(stockAt))
-      : 'По ценам продажи';
+          ? 'Каталог сайта + правки менеджера · проверено ' + ago(stockAt)
+          : 'Каталог сайта · обновлено ' + ago(stockAt))
+      : 'Каталог сайта';
 
     const src = $('#stockSource');
     if (src) {
