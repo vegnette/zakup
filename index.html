@@ -173,6 +173,14 @@ a{color:inherit}
 .card-head span{font-size:11px;color:var(--muted2)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form-grid .full{grid-column:1/-1}
+.sample-toggle{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:12px;
+  border:1px solid var(--border);background:#0b0e13;cursor:pointer;transition:.16s;
+}
+.sample-toggle input{width:18px;height:18px;margin:1px 0 0;accent-color:#34d399;flex:none}
+.sample-toggle .txt{display:block;font-size:12px;color:#c9d5e4;line-height:1.35;font-weight:600;margin:0}
+.sample-toggle .txt em{display:block;font-style:normal;font-weight:400;font-size:10.5px;color:var(--muted2);margin-top:2px}
+.sample-toggle.on{border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.06)}
 label span{display:block;font-size:11px;color:var(--muted2);margin:0 0 5px 2px;font-weight:550}
 input{
   width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--border);
@@ -202,6 +210,8 @@ input::placeholder{color:#4d5a6c}
 .plan-row .profit.neg{color:var(--red)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .tag{font-size:10.5px;padding:3px 7px;border-radius:7px;background:#0b0e13;border:1px solid var(--border-soft);color:var(--muted);white-space:nowrap}
+.tag-btn{font:inherit;font-size:10.5px;padding:3px 7px;border-radius:7px;background:#0b0e13;border:1px solid var(--border-soft);color:var(--muted);white-space:nowrap;cursor:pointer}
+.tag-btn.on{color:#86efac;border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
 .tag.green{color:#86efac;background:rgba(74,222,128,.07);border-color:rgba(74,222,128,.14)}
 .del{
   flex:none;width:30px;height:30px;border-radius:9px;border:1px solid transparent;background:transparent;
@@ -442,7 +452,7 @@ input::placeholder{color:#4d5a6c}
           <span class="pill" id="planCount">пусто</span>
         </div>
         <div class="hero-value green" id="planProfit">0 ₽</div>
-        <div class="hero-sub" id="planSub">Выручка минус вложения. Одна штука с каждой позиции остаётся на витрине</div>
+        <div class="hero-sub" id="planSub">Выручка минус вложения. Без витринного образца одна штука остаётся на витрине</div>
         <div class="stat-grid">
           <div><span>Вложить</span><b id="planCost">0 ₽</b></div>
           <div><span>Выручка</span><b id="planRevenue">0 ₽</b></div>
@@ -492,10 +502,16 @@ input::placeholder{color:#4d5a6c}
           <label class="full"><span>Цена продажи, ₽/шт</span>
             <input id="pPrice" type="number" min="0" step="10" inputmode="numeric" placeholder="1500">
           </label>
+          <label class="sample-toggle full" id="sampleWrap">
+            <input id="pSample" type="checkbox">
+            <span class="txt">Есть витринный образец?
+              <em>Да — не оставляем 1 шт на витрине, продаём всё количество</em>
+            </span>
+          </label>
         </div>
         <div class="preview" id="formPreview">Укажите количество и цену — покажу прибыль.</div>
         <button class="btn primary" id="addBtn">Добавить в план</button>
-        <div class="formula">Чистая прибыль = выручка − вложения.<br>Вложения = закупка × кол-во. Одна штука остаётся на витрине.</div>
+        <div class="formula">Чистая прибыль = выручка − вложения.<br>Вложения = закупка × кол-во. Без образца одна штука остаётся на витрине.</div>
       </div>
 
       <div class="section-row">
@@ -918,16 +934,17 @@ input::placeholder{color:#4d5a6c}
 
   function itemCalc(it) {
     const qty = Math.max(0, Math.round(num(it.qty)));
-    const sold = Math.max(0, qty - 1);
+    const sample = !!it.sample;
+    const sold = sample ? qty : Math.max(0, qty - 1);
     const cost = Math.max(0, num(it.cost));
     const price = Math.max(0, num(it.price));
-    const invested = cost * qty;       // вложили во всю партию
-    const showcase = cost;             // одна штука остаётся на витрине
-    const revenue = price * sold;      // продаём всё, кроме витринной
-    const profit = revenue - invested; // чистая прибыль
+    const invested = cost * qty;          // вложили во всю партию
+    const showcase = sample ? 0 : cost;   // образец уже есть — витрину не резервируем
+    const revenue = price * sold;         // продаём всё количество или всё, кроме витринной
+    const profit = revenue - invested;    // чистая прибыль
     const roi = invested > 0 ? (profit / invested) * 100 : 0;
     const breakEven = price > 0 ? Math.ceil(invested / price) : 0;
-    return { qty, sold, cost, price, invested, showcase, revenue, profit, roi, breakEven };
+    return { qty, sample, sold, cost, price, invested, showcase, revenue, profit, roi, breakEven };
   }
 
   function planTotals() {
@@ -956,8 +973,8 @@ input::placeholder{color:#4d5a6c}
     $('#planSold').textContent = fmtN(t.sold) + ' шт';
     $('#planCount').textContent = plan.length ? plan.length + ' поз.' : 'пусто';
     $('#planSub').textContent = plan.length
-      ? 'Продаём ' + fmtN(t.sold) + ' из ' + fmtN(t.qty) + ' шт · на витрине ' + fmt(t.showcase)
-      : 'Выручка минус вложения. Одна штука с каждой позиции остаётся на витрине';
+      ? 'Продаём ' + fmtN(t.sold) + ' из ' + fmtN(t.qty) + ' шт · ' + (t.showcase > 0 ? 'на витрине ' + fmt(t.showcase) : 'витрина не резервируется')
+      : 'Выручка минус вложения. Без витринного образца одна штука остаётся на витрине';
     $('#clearPlan').style.display = plan.length ? '' : 'none';
 
     renderPlanChart(t);
@@ -965,7 +982,7 @@ input::placeholder{color:#4d5a6c}
 
     const host = $('#planList');
     if (!plan.length) {
-      host.innerHTML = '<div class="empty"><div class="ico">🧾</div><b>План пока пуст</b><span>Добавьте товар выше — покажу вложения, выручку и чистую прибыль.<br>Одна штука с каждой позиции остаётся на витрине.</span></div>';
+      host.innerHTML = '<div class="empty"><div class="ico">🧾</div><b>План пока пуст</b><span>Добавьте товар выше — покажу вложения, выручку и чистую прибыль.<br>Без витринного образца одна штука остаётся на витрине.</span></div>';
       renderAI();
       return;
     }
@@ -980,7 +997,8 @@ input::placeholder{color:#4d5a6c}
           '<div class="meta">' +
             '<span class="tag">' + fmtN(c.qty) + ' шт</span>' +
             '<span class="tag green">продаём ' + fmtN(c.sold) + '</span>' +
-            '<span class="tag">витрина ' + fmt(c.showcase) + '</span>' +
+            '<button class="tag tag-btn' + (c.sample ? ' on' : '') + '" data-sample="' + esc(it.id) + '" title="Переключить витринный образец">образец: ' + (c.sample ? 'да' : 'нет') + '</button>' +
+            '<span class="tag">' + (c.sample ? 'витрина не нужна' : 'витрина ' + fmt(c.showcase)) + '</span>' +
             '<span class="tag">' + roiText + ' к вложениям</span>' +
           '</div>' +
         '</div>' +
@@ -1032,7 +1050,7 @@ input::placeholder{color:#4d5a6c}
     bar.className = t.sold >= be ? '' : 'amber';
     note.textContent = t.sold >= be
       ? 'План окупается: продаём ' + fmtN(t.sold) + ' шт, нужно ' + be + '.'
-      : 'Нужно продать ' + be + ' шт, в плане ' + fmtN(t.sold) + '. Витрина остаётся в запасе.';
+      : 'Нужно продать ' + be + ' шт, в плане ' + fmtN(t.sold) + '.' + (t.showcase > 0 ? ' Витрина остаётся в запасе.' : '');
   }
 
   function renderSellOff(t) {
@@ -1048,7 +1066,7 @@ input::placeholder{color:#4d5a6c}
 
     if (!plan.length || totalSold <= 0) {
       bars.innerHTML = '<div class="ai-empty">' + (plan.length
-        ? 'В плане нет товара к продаже: добавьте количество больше 1 — одна штука остаётся на витрине.'
+        ? 'В плане нет товара к продаже: для позиции с 1 шт включите «Есть витринный образец?».'
         : 'Добавьте позиции в план — покажу, как товар уходит по неделям.') + '</div>';
       rate.textContent = '—';
       note.textContent = 'Прогноз строится по вашему плану при равномерных продажах.';
@@ -1107,7 +1125,8 @@ input::placeholder{color:#4d5a6c}
     const qty = Math.max(0, Math.round(num($('#pQty').value)));
     const cost = Math.max(0, num($('#pCost').value));
     const price = Math.max(0, num($('#pPrice').value));
-    const sold = Math.max(0, qty - 1);
+    const sample = $('#pSample').checked;
+    const sold = sample ? qty : Math.max(0, qty - 1);
     const invested = cost * qty;
     const revenue = price * sold;
     const profit = revenue - invested;
@@ -1118,7 +1137,7 @@ input::placeholder{color:#4d5a6c}
       return;
     }
     if (!qty) {
-      el.innerHTML = 'Укажите количество — минимум 2 шт, чтобы было что продавать.';
+      el.innerHTML = 'Укажите количество — минимум 1 шт.';
       return;
     }
     if (!price) {
@@ -1132,7 +1151,11 @@ input::placeholder{color:#4d5a6c}
     const cls = profit >= 0 ? 'pos' : 'neg';
     el.innerHTML = 'Продаём <b>' + fmtN(sold) + ' из ' + fmtN(qty) + '</b> · вложить <b>' + fmt(invested) + '</b> · выручка <b>' + fmt(revenue) + '</b><br>' +
       'Чистая прибыль <b class="' + cls + '">' + fmt(profit) + '</b>' +
-      (qty === 1 ? ' · <span class="neg">вся партия остаётся на витрине</span>' : '');
+      (sample
+        ? ' · <span class="pos">витрина не резервируется</span>'
+        : qty === 1
+          ? ' · <span class="neg">вся партия остаётся на витрине</span>'
+          : '');
   }
 
   function addToPlan() {
@@ -1140,16 +1163,19 @@ input::placeholder{color:#4d5a6c}
     const qty = Math.floor(num($('#pQty').value));
     const cost = Math.max(0, num($('#pCost').value));
     const price = Math.max(0, num($('#pPrice').value));
+    const sample = $('#pSample').checked;
 
     if (!name) { toast('Введите название товара'); $('#pName').focus(); return; }
     if (qty < 1) { toast('Количество должно быть больше 0'); $('#pQty').focus(); return; }
     if (!(cost > 0)) { toast('Укажите закупочную цену'); $('#pCost').focus(); return; }
     if (!(price > 0)) { toast('Укажите цену продажи'); $('#pPrice').focus(); return; }
 
-    plan.push({ id: uid(), name, qty, cost, price });
+    plan.push({ id: uid(), name, qty, cost, price, sample });
     savePlan();
     renderPlan();
     ['pName', 'pQty', 'pCost', 'pPrice'].forEach((id) => { $('#' + id).value = ''; });
+    $('#pSample').checked = false;
+    $('#sampleWrap').classList.remove('on');
     updatePreview();
     haptic('medium');
     toast('Добавлено в план');
@@ -1486,6 +1512,12 @@ input::placeholder{color:#4d5a6c}
     $('#' + id).addEventListener('input', updatePreview);
   });
 
+  $('#pSample').addEventListener('change', () => {
+    $('#sampleWrap').classList.toggle('on', $('#pSample').checked);
+    updatePreview();
+    haptic();
+  });
+
   $('#pName').addEventListener('input', () => {
     const q = $('#pName').value.trim().toLowerCase();
     if (!q) return;
@@ -1527,6 +1559,17 @@ input::placeholder{color:#4d5a6c}
   });
 
   $('#planList').addEventListener('click', (e) => {
+    const sampleBtn = e.target.closest('[data-sample]');
+    if (sampleBtn) {
+      const it = plan.find((x) => x.id === sampleBtn.dataset.sample);
+      if (!it) return;
+      it.sample = !it.sample;
+      savePlan();
+      renderPlan();
+      haptic();
+      toast(it.sample ? 'Витринный образец есть — витрина не резервируется' : 'Одна штука снова остаётся на витрине');
+      return;
+    }
     const b = e.target.closest('[data-del]');
     if (!b) return;
     plan = plan.filter((x) => x.id !== b.dataset.del);
