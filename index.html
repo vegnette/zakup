@@ -551,7 +551,7 @@ input::placeholder{color:#4d5a6c}
   const WIKKEO_API = 'https://api-preview.wikkeo.com/6bb6973073cd3dd7b8feeb837f3d5052';
   const SUPPLIER_KEY = 'zakup_suppliers_v2';
   const SUPPLIER_TTL = 7 * 24 * 60 * 60 * 1000;
-  const CACHE_KEY = 'zakup_stock_v3';
+  const CACHE_KEY = 'zakup_stock_v4';
   const PLAN_KEY = 'zakup_plan_v1';
   const FRESH_MS = 60 * 1000;
 
@@ -577,6 +577,7 @@ input::placeholder{color:#4d5a6c}
   let stockAt = 0;
   let managerAt = 0;
   let managerOk = false;
+  let hiddenCount = 0;
   let plan = [];
   let loading = false;
   let toastTimer = 0;
@@ -767,12 +768,13 @@ input::placeholder{color:#4d5a6c}
         stockAt = num(c.at);
         managerAt = num(c.managerAt);
         managerOk = !!c.managerOk;
+        hiddenCount = num(c.hiddenCount);
       }
     } catch (_) { stock = []; stockAt = 0; managerAt = 0; managerOk = false; }
   }
 
   function writeCache() {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: stockAt, managerAt, managerOk, items: stock })); } catch (_) {}
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: stockAt, managerAt, managerOk, hiddenCount, items: stock })); } catch (_) {}
   }
 
   function setLoading(on) {
@@ -795,7 +797,11 @@ input::placeholder{color:#4d5a6c}
     const baseList = Array.isArray(base) ? base : (base && (base.items || base.products)) || [];
     const customList = Array.isArray(custom) ? custom : (custom && (custom.items || custom.products)) || [];
     const known = new Set(baseList.map((p) => String(p.id != null ? p.id : p.sku)));
-    const list = baseList.concat(customList.filter((p) => p && p.id != null && !known.has(String(p.id))));
+    // Скрытые позиции: ровно то, что клиент не видит на сайте.
+    const hidden = new Set(Array.isArray(ov && ov.hidden) ? ov.hidden.map(String) : []);
+    const list = baseList
+      .concat(customList.filter((p) => p && p.id != null && !known.has(String(p.id))))
+      .filter((p) => p && !hidden.has(String(p.id != null ? p.id : p.sku)));
     const ovProducts = (ov && ov.products) || {};
     const ovStock = (ov && ov.stock) || {};
     let latest = 0;
@@ -804,23 +810,25 @@ input::placeholder{color:#4d5a6c}
       const id = String(p.id != null ? p.id : (p.sku != null ? p.sku : uid()));
       const op = ovProducts[id] || {};
       const hasOvStock = Object.prototype.hasOwnProperty.call(ovStock, id);
-      const rawQty = hasOvStock
-        ? (ovStock[id] && typeof ovStock[id] === 'object' ? ovStock[id].qty : ovStock[id])
-        : p.stock;
+      const ovStockNum = hasOvStock ? Number(ovStock[id]) : NaN;
+      // Как на сайте: применяем только числовой остаток, иначе оставляем из каталога.
+      const rawQty = Number.isFinite(ovStockNum) ? ovStockNum : p.stock;
       const updated = Date.parse(op.updatedAt || '') || 0;
       if (updated > latest) latest = updated;
+      const ovPrice = num(op.price);
+      const ovTitle = String(op.title || '').trim();
       return {
         id,
-        category: String(op.category || p.category || '').toLowerCase(),
-        title: String(op.title || p.title || 'Без названия').trim() || 'Без названия',
-        price: Math.max(0, num(op.price != null ? op.price : p.price)),
+        category: String(p.category || '').toLowerCase(),
+        title: ovTitle || String(p.title || 'Без названия').trim() || 'Без названия',
+        price: Math.max(0, ovPrice > 0 ? ovPrice : num(p.price)),
         oldPrice: Math.max(0, num(op.oldPrice != null ? op.oldPrice : p.oldPrice)),
         qty: Math.max(0, Math.round(num(rawQty))),
         image: imgUrl(p.images)
       };
     });
 
-    return { items, latest };
+    return { items, latest, hiddenCount: hidden.size };
   }
 
   async function loadStock(opts = {}) {
@@ -838,6 +846,7 @@ input::placeholder{color:#4d5a6c}
 
       stock = merged.items;
       managerAt = merged.latest;
+      hiddenCount = merged.hiddenCount || 0;
       managerOk = results[2].status === 'fulfilled';
       stockAt = Date.now();
       writeCache();
@@ -871,9 +880,9 @@ input::placeholder{color:#4d5a6c}
     $('#stockTotal').textContent = fmt(total);
     $('#stockMeta').textContent = stockAt
       ? (managerOk
-          ? 'Каталог сайта + правки менеджера · проверено ' + ago(stockAt)
-          : 'Каталог сайта · обновлено ' + ago(stockAt))
-      : 'Каталог сайта';
+          ? 'Витрина сайта как у клиента' + (hiddenCount ? ' · скрыто ' + hiddenCount : '') + ' · проверено ' + ago(stockAt)
+          : 'Витрина сайта · обновлено ' + ago(stockAt))
+      : 'Витрина сайта';
 
     const src = $('#stockSource');
     if (src) {
