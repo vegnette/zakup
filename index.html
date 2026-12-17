@@ -577,6 +577,7 @@ input::placeholder{color:#4d5a6c}
   let stockAt = 0;
   let managerAt = 0;
   let managerOk = false;
+  let syncError = false;
   let hiddenCount = 0;
   let plan = [];
   let loading = false;
@@ -840,26 +841,32 @@ input::placeholder{color:#4d5a6c}
         const reason = results[0].reason;
         throw new Error(reason && reason.message ? reason.message : 'Каталог недоступен');
       }
-      const custom = results[1].status === 'fulfilled' && results[1].value ? results[1].value : {};
-      const ov = results[2].status === 'fulfilled' && results[2].value ? results[2].value : {};
-      const merged = mergeStock(results[0].value, custom, ov);
+      const catalogOk = results[1].status === 'fulfilled' && !!results[1].value;
+      const overridesOk = results[2].status === 'fulfilled' && !!results[2].value;
+      // Частичный ответ не должен затирать последний полный снимок витрины:
+      // иначе пропадут товары менеджера или скрытые позиции.
+      if (!catalogOk || !overridesOk) {
+        const missing = [!catalogOk ? 'каталог' : '', !overridesOk ? 'правки' : ''].filter(Boolean).join(' и ');
+        throw new Error('Витрина ответила не полностью: ' + missing);
+      }
 
+      const merged = mergeStock(results[0].value, results[1].value, results[2].value);
       stock = merged.items;
       managerAt = merged.latest;
       hiddenCount = merged.hiddenCount || 0;
-      managerOk = results[2].status === 'fulfilled';
+      managerOk = true;
+      syncError = false;
       stockAt = Date.now();
       writeCache();
       renderStock();
       fillDatalist();
       renderAI();
-      if (!opts.silent) {
-        const catalogOk = results[1].status === 'fulfilled';
-        toast(catalogOk && managerOk ? 'Каталог и остатки обновлены' : 'Данные обновлены частично');
-      }
+      if (!opts.silent) toast('Каталог и остатки обновлены');
     } catch (e) {
+      syncError = true;
       if (stock.length) {
-        if (!opts.silent) toast('Не удалось обновить — показываю последние данные');
+        renderStock();
+        if (!opts.silent) toast('Нет полного ответа витрины — показываю последние данные');
       } else {
         $('#stockTotal').textContent = '—';
         $('#stockMeta').textContent = 'Не удалось загрузить';
@@ -879,15 +886,17 @@ input::placeholder{color:#4d5a6c}
 
     $('#stockTotal').textContent = fmt(total);
     $('#stockMeta').textContent = stockAt
-      ? (managerOk
-          ? 'Витрина сайта как у клиента' + (hiddenCount ? ' · скрыто ' + hiddenCount : '') + ' · проверено ' + ago(stockAt)
-          : 'Витрина сайта · обновлено ' + ago(stockAt))
+      ? (syncError
+          ? 'Нет полного ответа витрины · последние данные ' + ago(stockAt)
+          : (managerOk
+              ? 'Витрина сайта как у клиента' + (hiddenCount ? ' · скрыто ' + hiddenCount : '') + ' · проверено ' + ago(stockAt)
+              : 'Витрина сайта · обновлено ' + ago(stockAt)))
       : 'Витрина сайта';
 
     const src = $('#stockSource');
     if (src) {
-      src.classList.toggle('manager', managerOk);
-      src.innerHTML = '<i></i> ' + (managerOk ? 'менеджер' : 'сайт');
+      src.classList.toggle('manager', managerOk && !syncError);
+      src.innerHTML = '<i></i> ' + (syncError ? 'кэш' : (managerOk ? 'менеджер' : 'сайт'));
     }
 
     renderStockCharts();
@@ -898,7 +907,7 @@ input::placeholder{color:#4d5a6c}
       : '';
 
     const dot = $('#syncDot');
-    if (dot) dot.classList.toggle('stale', !stockAt || Date.now() - stockAt > FRESH_MS);
+    if (dot) dot.classList.toggle('stale', syncError || !stockAt || Date.now() - stockAt > FRESH_MS);
 
     const host = $('#stockList');
     if (!stock.length) {
