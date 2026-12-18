@@ -765,7 +765,7 @@ input::placeholder{color:#4d5a6c}
     try {
       const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
       if (c && Array.isArray(c.items)) {
-        stock = c.items.filter((x) => x && x.title);
+        stock = c.items.filter((x) => x && x.title && x.kit !== true);
         stockAt = num(c.at);
         managerAt = num(c.managerAt);
         managerOk = !!c.managerOk;
@@ -794,9 +794,13 @@ input::placeholder{color:#4d5a6c}
   }
 
   // Свежий каталог: products.json + товары менеджера из /catalog + правки /overrides.
+  // Комплекты (kit:true) — не отдельные складские позиции: даже если попадут
+  // в ответ, склад и план закупки считают только реальные товары.
   function mergeStock(base, custom, ov) {
-    const baseList = Array.isArray(base) ? base : (base && (base.items || base.products)) || [];
-    const customList = Array.isArray(custom) ? custom : (custom && (custom.items || custom.products)) || [];
+    const baseList = (Array.isArray(base) ? base : (base && (base.items || base.products)) || [])
+      .filter((p) => p && p.kit !== true);
+    const customList = (Array.isArray(custom) ? custom : (custom && (custom.items || custom.products)) || [])
+      .filter((p) => p && p.kit !== true);
     const known = new Set(baseList.map((p) => String(p.id != null ? p.id : p.sku)));
     // Скрытые позиции: ровно то, что клиент не видит на сайте.
     const hidden = new Set(Array.isArray(ov && ov.hidden) ? ov.hidden.map(String) : []);
