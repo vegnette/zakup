@@ -336,6 +336,80 @@ input::placeholder{color:#4d5a6c}
 .ai-empty{position:relative;font-size:12px;line-height:1.55;color:var(--muted);padding:6px 2px}
 .ai-empty b{color:#c9d5e4}
 
+/* ---------- инструменты склада ---------- */
+.stock-tools{
+  display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:10px;border-radius:16px;
+  border:1px solid var(--border);background:linear-gradient(180deg,var(--card2),var(--card));
+}
+.stock-tools[hidden]{display:none}
+.search-box{
+  display:flex;align-items:center;gap:8px;padding:0 4px 0 10px;border-radius:12px;
+  border:1px solid var(--border);background:#0b0e13;color:var(--muted2);transition:.16s;
+}
+.search-box:focus-within{border-color:rgba(74,222,128,.55);box-shadow:0 0 0 3px rgba(74,222,128,.10)}
+.search-box svg{flex:none}
+.search-box input{
+  flex:1;min-width:0;padding:10px 2px;border:0;border-radius:0;background:transparent;
+  box-shadow:none!important;font-size:14px;
+}
+.search-box input::-webkit-search-cancel-button{display:none}
+.search-clear{
+  flex:none;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);
+  font-size:18px;line-height:1;display:grid;place-items:center;
+}
+.search-clear:hover{color:#e9eef6;background:rgba(255,255,255,.05)}
+.search-clear[hidden]{display:none}
+.stock-tool-row{display:flex;align-items:center;gap:8px}
+.mini-seg{display:flex;gap:4px;flex:1;min-width:0}
+.mini-seg button{
+  flex:1;min-width:0;padding:7px 5px;border-radius:9px;border:1px solid var(--border);
+  background:#0b0e13;color:var(--muted);font-size:11px;font-weight:600;white-space:nowrap;transition:.15s;
+}
+.mini-seg button.on{color:#04120a;background:var(--green);border-color:var(--green)}
+.stock-tool-row select{
+  flex:none;max-width:124px;padding:7px 8px;border-radius:9px;border:1px solid var(--border);
+  background:#0b0e13;color:#c9d5e4;font-size:11px;font-weight:600;outline:none;
+}
+.stock-filter-info{font-size:11px;color:var(--muted2);padding:0 2px}
+.stock-filter-info[hidden]{display:none}
+.stock-filter-info b{color:#c9d5e4;font-weight:650;font-variant-numeric:tabular-nums}
+.empty .btn.ghost{margin-top:12px}
+
+/* ---------- бюджет и проверка плана ---------- */
+.budget-row{display:flex;align-items:flex-end;gap:10px;margin-bottom:10px}
+.budget-field{flex:1;min-width:0}
+.budget-field span{display:block;font-size:10.5px;color:var(--muted2);margin:0 0 5px 2px;font-weight:550}
+.budget-field input{padding:10px 12px;font-size:14px}
+.budget-side{flex:none;text-align:right;font-size:11px;color:var(--muted);line-height:1.35;max-width:54%}
+.budget-side b{display:block;font-size:15px;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.budget-side.over b{color:var(--red)}
+.budget-side.ok b{color:var(--green)}
+.budget-track{margin-bottom:2px}
+.budget-track i.red{background:linear-gradient(90deg,#f43f5e,#fb7185)}
+.audit-card{border-color:rgba(251,191,36,.20);background:linear-gradient(160deg,#1a1917,#12161d)}
+.audit-card[hidden]{display:none}
+.audit-list{display:flex;flex-direction:column;gap:7px}
+.audit-item{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;line-height:1.45;color:#d6deea}
+.audit-item i{width:7px;height:7px;border-radius:50%;background:var(--amber);margin-top:5px;flex:none;box-shadow:0 0 0 3px rgba(251,191,36,.10)}
+.audit-item.red i{background:var(--red);box-shadow:0 0 0 3px rgba(251,113,133,.10)}
+.audit-item span{min-width:0;overflow-wrap:anywhere}
+
+/* ---------- действия плана ---------- */
+.plan-tools{display:flex;gap:8px;margin:0 0 10px}
+.plan-tools[hidden]{display:none}
+.plan-tools .btn.ghost{flex:1;padding:9px 10px;font-size:11.5px;text-align:center}
+.plan-row{gap:8px}
+.plan-row.editing{border-color:rgba(96,165,250,.45);box-shadow:0 0 0 3px rgba(96,165,250,.08)}
+.edit-btn{
+  flex:none;width:30px;height:30px;border-radius:9px;border:1px solid transparent;background:transparent;
+  color:#93c5fd;font-size:15px;line-height:1;display:grid;place-items:center;transition:.16s;
+}
+.edit-btn:hover{background:rgba(96,165,250,.10);border-color:rgba(96,165,250,.18)}
+.form-actions{display:flex;gap:8px;align-items:stretch}
+.form-actions .btn.primary{flex:1}
+.cancel-edit{flex:none;padding:0 16px;font-size:12.5px}
+.cancel-edit[hidden]{display:none}
+
 /* ---------- empty / skeleton ---------- */
 .empty{padding:34px 18px;border:1px dashed var(--border);border-radius:18px;background:rgba(18,22,29,.5);color:var(--muted);text-align:center}
 .empty .ico{font-size:26px;line-height:1;margin-bottom:9px;opacity:.85}
@@ -437,6 +511,29 @@ input::placeholder{color:#4d5a6c}
 
       <div class="hint">Остатки и цены берутся из живого API магазина и мини-аппа менеджера — ровно то, что сейчас на сайте.</div>
 
+      <div class="stock-tools" id="stockTools" hidden>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="stockSearch" type="search" placeholder="Поиск по складу…" autocomplete="off" aria-label="Поиск по складу">
+          <button type="button" class="search-clear" id="stockSearchClear" aria-label="Очистить поиск" hidden>×</button>
+        </div>
+        <div class="stock-tool-row">
+          <div class="mini-seg" id="stockFilter" role="group" aria-label="Фильтр по остатку">
+            <button type="button" data-stock-filter="all" class="on">Все</button>
+            <button type="button" data-stock-filter="in">В наличии</button>
+            <button type="button" data-stock-filter="out">Без остатка</button>
+          </div>
+          <select id="stockSort" aria-label="Сортировка склада">
+            <option value="default">Как на складе</option>
+            <option value="value">По стоимости</option>
+            <option value="price">По цене</option>
+            <option value="qty">По остатку</option>
+            <option value="name">По названию</option>
+          </select>
+        </div>
+        <div class="stock-filter-info" id="stockFilterInfo" hidden></div>
+      </div>
+
       <div class="list" id="stockList">
         <div class="skel"></div>
         <div class="skel"></div>
@@ -459,6 +556,23 @@ input::placeholder{color:#4d5a6c}
           <div><span>Витрина</span><b id="planShowcase">0 ₽</b></div>
           <div><span>Продаём</span><b id="planSold">0 шт</b></div>
         </div>
+      </div>
+
+      <div class="chart-card budget-card" id="budgetCard">
+        <div class="chart-head"><b>Бюджет закупки</b><span>лимит вложений</span></div>
+        <div class="budget-row">
+          <label class="budget-field"><span>Лимит, ₽</span>
+            <input id="budgetInput" type="number" min="0" step="100" inputmode="numeric" placeholder="Без лимита">
+          </label>
+          <div class="budget-side" id="budgetStat"><b>Без лимита</b>расход не ограничен</div>
+        </div>
+        <div class="bar-track budget-track"><i id="budgetBar" style="width:0%"></i></div>
+        <div class="breakeven-note" id="budgetNote">Укажите сумму — покажу, сколько осталось от бюджета и предупрежу о перерасходе.</div>
+      </div>
+
+      <div class="card audit-card" id="planAudit" hidden>
+        <div class="card-head"><b>Проверка плана</b><span>на что обратить внимание</span></div>
+        <div class="audit-list" id="planAuditList"></div>
       </div>
 
       <div class="chart-card">
@@ -487,7 +601,7 @@ input::placeholder{color:#4d5a6c}
       </div>
 
       <div class="card">
-        <div class="card-head"><b>Добавить в план</b><span>закупка → продажа</span></div>
+        <div class="card-head"><b id="planFormTitle">Добавить в план</b><span id="planFormSub">закупка → продажа</span></div>
         <div class="form-grid">
           <label class="full"><span>Товар</span>
             <input id="pName" list="stockNames" placeholder="Например, AirPods Pro 2" autocomplete="off">
@@ -510,13 +624,20 @@ input::placeholder{color:#4d5a6c}
           </label>
         </div>
         <div class="preview" id="formPreview">Укажите количество и цену — покажу прибыль.</div>
-        <button class="btn primary" id="addBtn">Добавить в план</button>
+        <div class="form-actions">
+          <button class="btn primary" id="addBtn">Добавить в план</button>
+          <button class="btn ghost cancel-edit" id="cancelEdit" hidden>Отмена</button>
+        </div>
         <div class="formula">Чистая прибыль = выручка − вложения.<br>Вложения = закупка × кол-во. Без образца одна штука остаётся на витрине.</div>
       </div>
 
       <div class="section-row">
         <b>План закупки</b>
         <button class="btn ghost" id="clearPlan" style="display:none">Очистить</button>
+      </div>
+      <div class="plan-tools" id="planTools" hidden>
+        <button class="btn ghost" id="copyPlan">Скопировать список</button>
+        <button class="btn ghost" id="sharePlan">Отправить в Telegram</button>
       </div>
       <div class="list" id="planList"></div>
 
@@ -553,6 +674,7 @@ input::placeholder{color:#4d5a6c}
   const SUPPLIER_TTL = 7 * 24 * 60 * 60 * 1000;
   const CACHE_KEY = 'zakup_stock_v4';
   const PLAN_KEY = 'zakup_plan_v1';
+  const BUDGET_KEY = 'zakup_budget_v1';
   const FRESH_MS = 60 * 1000;
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -580,6 +702,11 @@ input::placeholder{color:#4d5a6c}
   let syncError = false;
   let hiddenCount = 0;
   let plan = [];
+  let budget = 0;
+  let editingId = null;
+  let stockQuery = '';
+  let stockFilter = 'all';
+  let stockSort = 'default';
   let loading = false;
   let toastTimer = 0;
   let aiOffset = 0;
@@ -913,17 +1040,64 @@ input::placeholder{color:#4d5a6c}
     const dot = $('#syncDot');
     if (dot) dot.classList.toggle('stale', syncError || !stockAt || Date.now() - stockAt > FRESH_MS);
 
+    renderStockList();
+  }
+
+  function stockVisibleRows() {
+    const q = stockQuery.trim().toLowerCase().replace(/ё/g, 'е');
+    const words = q ? q.split(/\s+/).filter(Boolean) : [];
+    const list = stock.filter((p) => {
+      if (stockFilter === 'in' && !(p.qty > 0)) return false;
+      if (stockFilter === 'out' && p.qty !== 0) return false;
+      if (!words.length) return true;
+      const hay = (String(p.title || '') + ' ' + String(p.id) + ' ' + catOf(p.category).label)
+        .toLowerCase().replace(/ё/g, 'е');
+      return words.every((w) => hay.indexOf(w) >= 0);
+    });
+    const sum = (p) => p.price * p.qty;
+    if (stockSort === 'value') return list.sort((a, b) => sum(b) - sum(a) || a.title.localeCompare(b.title, 'ru'));
+    if (stockSort === 'price') return list.sort((a, b) => b.price - a.price || sum(b) - sum(a) || a.title.localeCompare(b.title, 'ru'));
+    if (stockSort === 'qty') return list.sort((a, b) => b.qty - a.qty || sum(b) - sum(a) || a.title.localeCompare(b.title, 'ru'));
+    if (stockSort === 'name') return list.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+    return list.sort((a, b) =>
+      (b.qty > 0) - (a.qty > 0) ||
+      sum(b) - sum(a) ||
+      a.title.localeCompare(b.title, 'ru')
+    );
+  }
+
+  function renderStockList() {
     const host = $('#stockList');
+    if (!host) return;
+    const tools = $('#stockTools');
+    if (tools) tools.hidden = !stock.length;
+    const info = $('#stockFilterInfo');
+    const clear = $('#stockSearchClear');
+    if (clear) clear.hidden = !stockQuery;
+
     if (!stock.length) {
+      if (info) { info.hidden = true; info.textContent = ''; }
       host.innerHTML = '<div class="empty"><div class="ico">📦</div><b>Склад пуст</b><span>Сайт вернул пустой список товаров.</span></div>';
       return;
     }
 
-    const rows = stock.slice().sort((a, b) =>
-      (b.qty > 0) - (a.qty > 0) ||
-      (b.price * b.qty) - (a.price * a.qty) ||
-      a.title.localeCompare(b.title, 'ru')
-    );
+    const rows = stockVisibleRows();
+    const active = !!stockQuery.trim() || stockFilter !== 'all';
+    if (info) {
+      if (active) {
+        const total = rows.reduce((s, p) => s + p.price * p.qty, 0);
+        info.hidden = false;
+        info.innerHTML = 'Показано <b>' + rows.length + '</b> из <b>' + stock.length + '</b> · на сумму <b>' + fmt(total) + '</b>';
+      } else {
+        info.hidden = true;
+        info.textContent = '';
+      }
+    }
+
+    if (!rows.length) {
+      host.innerHTML = '<div class="empty"><div class="ico">🔎</div><b>Ничего не найдено</b><span>Попробуйте изменить запрос или фильтр.</span><button class="btn ghost" data-stock-reset="1">Сбросить фильтры</button></div>';
+      return;
+    }
 
     host.innerHTML = rows.map((p) => {
       const sum = p.price * p.qty;
@@ -955,12 +1129,27 @@ input::placeholder{color:#4d5a6c}
   function readPlan() {
     try {
       const p = JSON.parse(localStorage.getItem(PLAN_KEY) || '[]');
-      plan = Array.isArray(p) ? p.filter((x) => x && x.name) : [];
+      plan = Array.isArray(p)
+        ? p.filter((x) => x && x.name).map((x) => ({ ...x, id: x.id || uid(), sample: !!x.sample }))
+        : [];
     } catch (_) { plan = []; }
   }
 
   function savePlan() {
     try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (_) {}
+  }
+
+  function readBudget() {
+    try { budget = Math.max(0, Math.round(num(localStorage.getItem(BUDGET_KEY)))); } catch (_) { budget = 0; }
+    const input = $('#budgetInput');
+    if (input) input.value = budget > 0 ? String(budget) : '';
+  }
+
+  function saveBudget() {
+    try {
+      if (budget > 0) localStorage.setItem(BUDGET_KEY, String(budget));
+      else localStorage.removeItem(BUDGET_KEY);
+    } catch (_) {}
   }
 
   function itemCalc(it) {
@@ -1007,8 +1196,12 @@ input::placeholder{color:#4d5a6c}
       ? 'Продаём ' + fmtN(t.sold) + ' из ' + fmtN(t.qty) + ' шт · ' + (t.showcase > 0 ? 'на витрине ' + fmt(t.showcase) : 'витрина не резервируется')
       : 'Выручка минус вложения. Без витринного образца одна штука остаётся на витрине';
     $('#clearPlan').style.display = plan.length ? '' : 'none';
+    const tools = $('#planTools');
+    if (tools) tools.hidden = !plan.length;
 
     renderPlanChart(t);
+    renderBudget(t);
+    renderAudit(t);
     renderSellOff(t);
 
     const host = $('#planList');
@@ -1021,7 +1214,7 @@ input::placeholder{color:#4d5a6c}
     host.innerHTML = plan.map((it) => {
       const c = itemCalc(it);
       const roiText = (c.roi >= 0 ? '+' : '') + c.roi.toFixed(0) + '%';
-      return '<div class="row plan-row">' +
+      return '<div class="row plan-row' + (editingId === it.id ? ' editing' : '') + '">' +
         '<div class="info">' +
           '<div class="name" title="' + esc(it.name) + '">' + esc(it.name) + '</div>' +
           '<div class="detail">' + fmt(c.cost) + ' закупка · ' + fmt(c.price) + ' продажа</div>' +
@@ -1037,11 +1230,123 @@ input::placeholder{color:#4d5a6c}
           '<div class="profit' + (c.profit >= 0 ? '' : ' neg') + '">' + fmt(c.profit) + '</div>' +
           '<div class="detail">вложить ' + fmt(c.invested) + '</div>' +
         '</div>' +
+        '<button class="edit-btn" data-edit="' + esc(it.id) + '" title="Изменить позицию" aria-label="Изменить ' + esc(it.name) + '">✎</button>' +
         '<button class="del" data-del="' + esc(it.id) + '" title="Удалить" aria-label="Удалить">×</button>' +
       '</div>';
     }).join('');
 
     renderAI();
+  }
+
+  function renderBudget(t) {
+    const stat = $('#budgetStat');
+    const bar = $('#budgetBar');
+    const note = $('#budgetNote');
+    if (!stat || !bar || !note) return;
+
+    if (!(budget > 0)) {
+      stat.className = 'budget-side';
+      stat.innerHTML = '<b>Без лимита</b>расход не ограничен';
+      bar.style.width = '0%';
+      bar.className = '';
+      note.textContent = 'Укажите сумму — покажу, сколько осталось от бюджета и предупрежу о перерасходе.';
+      return;
+    }
+
+    const pct = Math.min(100, (t.invested / budget) * 100);
+    const over = t.invested > budget;
+    const left = budget - t.invested;
+    stat.className = 'budget-side ' + (over ? 'over' : 'ok');
+    stat.innerHTML = over
+      ? '<b>−' + fmt(-left) + '</b>перерасход'
+      : '<b>' + fmt(left) + '</b>осталось';
+    bar.style.width = (t.invested > 0 ? Math.max(2, pct) : 0).toFixed(1) + '%';
+    bar.className = over ? 'red' : '';
+    note.textContent = over
+      ? 'Вложения ' + fmt(t.invested) + ' из ' + fmt(budget) + ' — превышение на ' + fmt(-left) + '. Сократите позиции или поднимите лимит.'
+      : (t.invested > 0
+          ? 'Вложения ' + fmt(t.invested) + ' из ' + fmt(budget) + ' — использовано ' + Math.round(pct) + '%.'
+          : 'Лимит ' + fmt(budget) + ' — вложений пока нет.');
+  }
+
+  function auditRisks(t) {
+    const risks = [];
+    const seen = {};
+    plan.forEach((it) => {
+      const c = itemCalc(it);
+      const key = String(it.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (key) seen[key] = (seen[key] || 0) + 1;
+      if (c.sold <= 0) {
+        risks.push({ level: 'amber', text: '«' + it.name + '»: вся партия остаётся на витрине — продавать нечего' });
+      } else if (c.profit < 0) {
+        risks.push({ level: 'red', text: '«' + it.name + '»: убыток ' + fmt(Math.abs(c.profit)) + ' — продажа дешевле закупки' });
+      } else if (c.revenue > 0 && c.profit / c.revenue < 0.15) {
+        risks.push({ level: 'amber', text: '«' + it.name + '»: маржа ' + Math.round((c.profit / c.revenue) * 100) + '% — ниже 15%' });
+      }
+    });
+    const dups = Object.keys(seen).filter((k) => seen[k] > 1);
+    if (dups.length) risks.push({ level: 'amber', text: 'Дубликаты в плане: ' + dups.join(', ') + ' — проверьте количества' });
+    if (budget > 0 && t.invested > budget) risks.push({ level: 'red', text: 'Бюджет превышен на ' + fmt(t.invested - budget) });
+    return risks;
+  }
+
+  function renderAudit(t) {
+    const card = $('#planAudit');
+    const list = $('#planAuditList');
+    if (!card || !list) return;
+    const risks = auditRisks(t);
+    card.hidden = !risks.length;
+    list.innerHTML = risks.map((r) =>
+      '<div class="audit-item ' + r.level + '"><i></i><span>' + esc(r.text) + '</span></div>'
+    ).join('');
+  }
+
+  function resetPlanForm(focusName) {
+    editingId = null;
+    ['pName', 'pQty', 'pCost', 'pPrice'].forEach((id) => {
+      const el = $('#' + id);
+      if (el) el.value = '';
+    });
+    const sample = $('#pSample');
+    if (sample) sample.checked = false;
+    const wrap = $('#sampleWrap');
+    if (wrap) wrap.classList.remove('on');
+    const title = $('#planFormTitle');
+    if (title) title.textContent = 'Добавить в план';
+    const sub = $('#planFormSub');
+    if (sub) sub.textContent = 'закупка → продажа';
+    const btn = $('#addBtn');
+    if (btn) btn.textContent = 'Добавить в план';
+    const cancel = $('#cancelEdit');
+    if (cancel) cancel.hidden = true;
+    updatePreview();
+    if (focusName) { try { $('#pName').focus(); } catch (_) {} }
+  }
+
+  function startEditPlan(id) {
+    const it = plan.find((x) => x.id === id);
+    if (!it) return;
+    const c = itemCalc(it);
+    editingId = id;
+    $('#pName').value = it.name;
+    $('#pQty').value = String(c.qty);
+    $('#pCost').value = String(c.cost);
+    $('#pPrice').value = String(c.price);
+    $('#pSample').checked = c.sample;
+    $('#sampleWrap').classList.toggle('on', c.sample);
+    $('#planFormTitle').textContent = 'Редактировать позицию';
+    $('#planFormSub').textContent = 'из плана закупки';
+    $('#addBtn').textContent = 'Сохранить изменения';
+    $('#cancelEdit').hidden = false;
+    renderPlan();
+    updatePreview();
+    haptic();
+    const card = $('#pName').closest('.card');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => {
+      const qty = $('#pQty');
+      if (qty) { qty.focus(); try { qty.select(); } catch (_) {} }
+    }, 280);
   }
 
   function renderPlanChart(t) {
@@ -1201,16 +1506,77 @@ input::placeholder{color:#4d5a6c}
     if (!(cost > 0)) { toast('Укажите закупочную цену'); $('#pCost').focus(); return; }
     if (!(price > 0)) { toast('Укажите цену продажи'); $('#pPrice').focus(); return; }
 
+    if (editingId) {
+      const it = plan.find((x) => x.id === editingId);
+      if (!it) {
+        resetPlanForm(true);
+        toast('Позиция уже удалена');
+        return;
+      }
+      it.name = name;
+      it.qty = qty;
+      it.cost = cost;
+      it.price = price;
+      it.sample = sample;
+      savePlan();
+      resetPlanForm();
+      renderPlan();
+      haptic('medium');
+      toast('Позиция обновлена');
+      return;
+    }
+
     plan.push({ id: uid(), name, qty, cost, price, sample });
     savePlan();
     renderPlan();
-    ['pName', 'pQty', 'pCost', 'pPrice'].forEach((id) => { $('#' + id).value = ''; });
-    $('#pSample').checked = false;
-    $('#sampleWrap').classList.remove('on');
-    updatePreview();
+    resetPlanForm(true);
     haptic('medium');
     toast('Добавлено в план');
-    $('#pName').focus();
+  }
+
+  function buildPlanText() {
+    const t = planTotals();
+    const lines = ['План закупки — МАРЖА', ''];
+    plan.forEach((it, index) => {
+      const c = itemCalc(it);
+      lines.push(
+        (index + 1) + '. ' + it.name + ' — ' + c.qty + ' шт × ' + fmt(c.cost) + ' закупка / ' + fmt(c.price) + ' продажа' +
+        (c.sample ? ' · образец есть' : '') + ' → ' + fmt(c.profit)
+      );
+    });
+    lines.push('');
+    lines.push('Вложить: ' + fmt(t.invested));
+    if (budget > 0) {
+      const left = budget - t.invested;
+      lines.push(left >= 0
+        ? 'Бюджет: ' + fmt(budget) + ' · остаток ' + fmt(left)
+        : 'Бюджет: ' + fmt(budget) + ' · перерасход ' + fmt(-left));
+    }
+    lines.push('Выручка: ' + fmt(t.rev));
+    lines.push('Чистая прибыль: ' + fmt(t.profit));
+    lines.push('Окупаемость: ' + t.breakEven + ' продаж');
+    return lines.join('\n');
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (_) { return false; }
   }
 
   /* ---------- ИИ-подбор ---------- */
@@ -1527,6 +1893,7 @@ input::placeholder{color:#4d5a6c}
     const b = e.target.closest('[data-ai]');
     if (!b) return;
     haptic();
+    resetPlanForm();
     setTab('purchase');
     $('#pName').value = b.dataset.ai;
     $('#pQty').value = '5';
@@ -1549,6 +1916,70 @@ input::placeholder{color:#4d5a6c}
     haptic();
   });
 
+  $('#budgetInput').addEventListener('input', () => {
+    budget = Math.max(0, Math.round(num($('#budgetInput').value)));
+    saveBudget();
+    const t = planTotals();
+    renderBudget(t);
+    renderAudit(t);
+  });
+
+  $('#budgetInput').addEventListener('blur', () => {
+    if (!(budget > 0)) $('#budgetInput').value = '';
+  });
+
+  $('#cancelEdit').addEventListener('click', () => {
+    resetPlanForm();
+    renderPlan();
+    haptic();
+    toast('Изменение отменено');
+  });
+
+  $('#copyPlan').addEventListener('click', async () => {
+    if (!plan.length) return;
+    const ok = await copyText(buildPlanText());
+    haptic();
+    toast(ok ? 'Список закупки скопирован' : 'Не удалось скопировать — попробуйте «Отправить»');
+  });
+
+  $('#sharePlan').addEventListener('click', () => {
+    if (!plan.length) return;
+    haptic();
+    const url = 'https://t.me/share/url?url=' + encodeURIComponent(STORE_URL) + '&text=' + encodeURIComponent(buildPlanText());
+    if (tg && typeof tg.openTelegramLink === 'function') {
+      try { tg.openTelegramLink(url); return; } catch (_) {}
+    }
+    window.open(url, '_blank', 'noopener');
+  });
+
+  $('#stockSearch').addEventListener('input', (e) => {
+    stockQuery = e.target.value || '';
+    renderStockList();
+  });
+
+  $('#stockSearchClear').addEventListener('click', () => {
+    stockQuery = '';
+    $('#stockSearch').value = '';
+    renderStockList();
+    try { $('#stockSearch').focus(); } catch (_) {}
+    haptic();
+  });
+
+  $('#stockFilter').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-stock-filter]');
+    if (!b) return;
+    stockFilter = b.dataset.stockFilter || 'all';
+    $$('[data-stock-filter]', $('#stockFilter')).forEach((x) => x.classList.toggle('on', x === b));
+    renderStockList();
+    haptic();
+  });
+
+  $('#stockSort').addEventListener('change', (e) => {
+    stockSort = e.target.value || 'default';
+    renderStockList();
+    haptic();
+  });
+
   $('#pName').addEventListener('input', () => {
     const q = $('#pName').value.trim().toLowerCase();
     if (!q) return;
@@ -1567,6 +1998,7 @@ input::placeholder{color:#4d5a6c}
     if (!confirm('Очистить план закупки?')) return;
     plan = [];
     savePlan();
+    resetPlanForm();
     renderPlan();
     haptic('warning');
     toast('План очищен');
@@ -1574,11 +2006,23 @@ input::placeholder{color:#4d5a6c}
 
   $('#stockList').addEventListener('click', (e) => {
     if (e.target.closest('[data-retry]')) { loadStock(); return; }
+    if (e.target.closest('[data-stock-reset]')) {
+      stockQuery = '';
+      stockFilter = 'all';
+      stockSort = 'default';
+      $('#stockSearch').value = '';
+      $('#stockSort').value = 'default';
+      $$('[data-stock-filter]', $('#stockFilter')).forEach((x) => x.classList.toggle('on', x.dataset.stockFilter === 'all'));
+      renderStockList();
+      haptic();
+      return;
+    }
     const b = e.target.closest('[data-add]');
     if (!b) return;
     const p = stock.find((x) => x.id === b.dataset.add);
     if (!p) return;
     haptic();
+    resetPlanForm();
     setTab('purchase');
     $('#pName').value = p.title;
     $('#pQty').value = p.qty > 1 ? String(p.qty) : '5';
@@ -1590,6 +2034,11 @@ input::placeholder{color:#4d5a6c}
   });
 
   $('#planList').addEventListener('click', (e) => {
+    const editBtn = e.target.closest('[data-edit]');
+    if (editBtn) {
+      startEditPlan(editBtn.dataset.edit);
+      return;
+    }
     const sampleBtn = e.target.closest('[data-sample]');
     if (sampleBtn) {
       const it = plan.find((x) => x.id === sampleBtn.dataset.sample);
@@ -1603,7 +2052,9 @@ input::placeholder{color:#4d5a6c}
     }
     const b = e.target.closest('[data-del]');
     if (!b) return;
-    plan = plan.filter((x) => x.id !== b.dataset.del);
+    const delId = b.dataset.del;
+    plan = plan.filter((x) => x.id !== delId);
+    if (editingId === delId) resetPlanForm();
     savePlan();
     renderPlan();
     haptic('warning');
@@ -1620,6 +2071,7 @@ input::placeholder{color:#4d5a6c}
   /* ---------- старт ---------- */
 
   readPlan();
+  readBudget();
   readCache();
   readSupplierCache();
   renderPlan();
